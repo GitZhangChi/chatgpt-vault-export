@@ -1,0 +1,4 @@
+interface:
+  display_name: "ChatGPT Handoff"
+  short_description: "Continue a ChatGPT conversation in Codex"
+  default_prompt: "Use $chatgpt-handoff to continue from my ChatGPT link or exported chat in Codex."

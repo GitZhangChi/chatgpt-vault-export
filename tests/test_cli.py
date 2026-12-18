@@ -36,6 +36,14 @@ def test_cli_real_export(monkeypatch, capsys, conversation_data, tmp_path):
     assert len(list(tmp_path.glob("*/*.pdf"))) == 1
     assert len(list(tmp_path.glob("*/session-archives.zip"))) == 1
     assert "fictional" not in capsys.readouterr().out
+    manifest = next(tmp_path.glob("*/manifest.json"))
+    entry = json.loads(manifest.read_text(encoding="utf-8"))["conversations"][0]
+    exported = manifest.parent / entry["json"]
+    monkeypatch.setattr(sys, "argv", ["session-vault", "handoff", str(exported), "--id", CID])
+    main()
+    result = json.loads(capsys.readouterr().out)
+    assert result["total_messages"] == 4
+    assert "Pack light" in result["messages"][-1]["text"]
 
 
 def test_cli_invalid_cookie_has_safe_exit(monkeypatch, capsys):

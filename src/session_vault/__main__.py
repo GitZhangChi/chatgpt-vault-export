@@ -12,6 +12,7 @@ from session_vault import __version__
 from session_vault.archive import archive_conversations
 from session_vault.chatgpt import ChatGPTClient, VaultError, conversation_id, parse_cookies
 from session_vault.drive import connect_drive, upload_pdfs
+from session_vault.handoff import handoff
 
 
 def parser() -> argparse.ArgumentParser:
@@ -20,6 +21,11 @@ def parser() -> argparse.ArgumentParser:
     )
     root.add_argument("--version", action="version", version=__version__)
     commands = root.add_subparsers(dest="command", required=True)
+    context = commands.add_parser("handoff", help="Read visible messages from local JSON offline")
+    context.add_argument("file", type=Path, help="Vault conversation JSON or a JSON list of chats")
+    context.add_argument("--id", help="Exact ChatGPT link or UUID (required for multiple chats)")
+    context.add_argument("--limit", default=20, type=int, help="Latest messages per page (1-500)")
+    context.add_argument("--before", type=int, help="End before this 1-based message number")
     serve = commands.add_parser("serve", help="Open the local web UI (loopback only)")
     serve.add_argument("--port", type=int, default=8765)
     serve.add_argument("--no-open", action="store_true")
@@ -76,6 +82,10 @@ def main() -> None:
         uvicorn.run(create_app(args.output), host="127.0.0.1", port=args.port, access_log=False)
         return
     try:
+        if args.command == "handoff":
+            page = handoff(args.file, args.id, args.limit, args.before)
+            print(json.dumps(page, ensure_ascii=False, indent=2))
+            return
         if args.cookie_file:
             raw = args.cookie_file.read_text(encoding="utf-8")
         elif args.cookie_stdin:

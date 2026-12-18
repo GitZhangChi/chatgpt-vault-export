@@ -36,6 +36,31 @@ No need to print each chat manually. No need to upload your Cookie to a hosted e
 - **Two interfaces:** a bilingual local browser UI and a scriptable command-line interface.
 - **Local first:** no analytics, no developer backend, no runtime CDN, and no stored session credentials.
 
+## Continue in Codex
+
+The [ChatGPT Handoff skill](skills/chatgpt-handoff/SKILL.md) lets Codex pick up a discussion from a private chat link or a local Session Vault export. It keeps the new work in Codex. It never posts back to the original thread or imports your history into a database.
+
+Ask Codex to install the skill from GitHub with this prompt.
+
+> Use $skill-installer to install skills/chatgpt-handoff from GitZhangChi/chatgpt-vault-export.
+
+Start a new session after installation. Try one of these prompts with your own link or file.
+
+> $chatgpt-handoff Continue from https://chatgpt.com/c/00000000-0000-4000-8000-000000000001 and implement the last agreed change in this repo.
+
+> $chatgpt-handoff Read my local Vault Markdown export and tell me which decisions are still open.
+
+Links require a connected browser signed in to the correct ChatGPT workspace. Only rendered text is available. Long chats and attachments may be incomplete. Markdown works without a browser or CLI. Neither path needs a Cookie pasted into Codex.
+
+For raw JSON, install the CLI from this checkout with `uv tool install .` or run the following from the repository after setup. The offline command prints the selected branch as JSON to standard output. Keep terminal logs private.
+
+```sh
+uv run session-vault handoff conversation.json
+uv run session-vault handoff conversations.json --id 00000000-0000-4000-8000-000000000001 --limit 10
+```
+
+The input can be one Vault conversation or a list of conversation objects. For a list with multiple chats, pass the exact UUID or HTTPS chat link. The default page contains the last 20 visible messages. When `omitted_earlier` is positive, pass `--before` with the first returned message number for the preceding page. No browser, credentials or PDF rendering are needed for this command.
+
 ## Quick start
 
 Requirements: **Python 3.11+**, [uv](https://docs.astral.sh/uv/), and Chromium or Google Chrome. macOS, Linux and Windows are supported by the underlying dependencies; see [verification](#verification-and-limitations) for what this project actually tests.
@@ -201,6 +226,8 @@ Browser integration tests exercise the local UI with synthetic ChatGPT responses
 Bug reports and pull requests are welcome. For a useful report, include your OS, Python/browser versions and the non-sensitive error message. **Never include Cookies, bearer tokens, OAuth JSON or real conversation exports.** Feature requests: searchable archives, attachment support and additional export formats are good discussion topics, not promises of current functionality.
 
 ## 中文说明
+
+**在 Codex 接着聊**。按上方 [Continue in Codex](#continue-in-codex) 安装技能，新会话中输入「`$chatgpt-handoff` 接着这条 ChatGPT 对话继续，先告诉我上次确定了什么」，再附上原链接。浏览器需已登录对应账号和工作区。也可以直接指定 Vault 导出的 Markdown，或用 `session-vault handoff` 离线读取指定会话的 JSON。新进展保留在 Codex，原聊天不变。请勿向模型发送 Cookie。
 
 **ChatGPT Session Vault：ChatGPT 会话导出与备份工具。** 在自己的电脑上运行，粘贴网页版 Cookie，按最近更新时间选择 N 个会话，分别导出 PDF，并附带 Markdown、原始 JSON 和完整 ZIP。可选上传到自己的 Google Drive。
 
